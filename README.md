@@ -26,16 +26,15 @@ Your job is to build a tool that:
 - Detect type changes (column exists but type differs)
 - Detect nullable changes (column exists but nullable differs)
 
-### Safe DDL Generation
-- Generate `ALTER TABLE ... ADD COLUMN` for new columns
-- Generate `ALTER TABLE ... ALTER COLUMN` for type/nullable changes where safe
-- **Flag destructive changes** (column removals, type narrowing) with a warning rather than generating DDL. Do NOT auto-generate DROP COLUMN statements.
-- Output should be human-readable and reviewable before execution
+### DDL Generation
+- Generate the DDL to reconcile BigQuery to the models where you judge it safe to apply automatically
+- Separate changes you'd apply automatically from changes that need human review, and explain your reasoning for each
+- Treat this as a review tool, not an auto-migrator: the output should be human-readable and reviewable before anything runs
 
 ### Edge Cases to Handle
 - BigQuery type mapping: SQLModel/Python types need to be mapped to BigQuery types (e.g., `str` -> `STRING`, `Optional[float]` -> `FLOAT64 NULLABLE`, `datetime` -> `TIMESTAMP`)
-- A column changing from `Optional` to required (nullable -> non-nullable) on a populated table is potentially destructive — flag it
-- New columns with `default` values should be noted in the output
+- Consider what each change means on a table that already has data
+- Consider how `default` values on the model fields relate to the DDL you generate
 
 ## Resources
 
@@ -68,7 +67,13 @@ This is not about volume of code. We value:
 - Safety-first approach to migrations (protecting against data loss)
 - Clean handling of type mapping edge cases
 - Clear, reviewable output
-- A `DECISIONS.md` explaining your approach and trade-offs
+
+## Deliverables
+
+Alongside your code, include a short **`DECISIONS.md`**. This is the first thing we read. Keep it brief and focused on the *why*, not a description of the code. Useful things to cover:
+- Which changes you chose to apply automatically vs. defer to human review, and the principle behind that line
+- Any trade-offs you made under the time limit
+- Anything you noticed but didn't have time to fully handle, and how you'd approach it
 
 ## Submission
 
